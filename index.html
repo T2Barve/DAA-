@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Pathfinding and Real-Time Traffic Optimization System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container" id="report-content">
+        <header>
+            <h1>Intelligent Pathfinding & Traffic Optimization</h1>
+            <p class="subtitle">Concurrent Multi-Algorithm Graph Analysis</p>
+        </header>
+
+        <main>
+            <!-- Controls Panel -->
+            <div class="controls-panel" data-exclude="true">
+                <div class="btn-group main-actions">
+                    <button class="primary-btn" id="runAllBtn">▶ Run All (Simultaneous)</button>
+                    <button class="smart-btn" id="smartModeBtn">🧠 Smart Mode</button>
+                    <button class="fail-btn" id="failCaseBtn">🧪 Test Weighted Scenario</button>
+                </div>
+                
+                <div class="btn-group secondary-actions">
+                    <button class="warning-btn" id="randomTrafficBtn">🚦 Random Traffic</button>
+                    <button class="secondary-btn" id="resetPathsBtn">Clear Paths</button>
+                    <button class="secondary-btn" id="resetBoardBtn">Reset Everything</button>
+                </div>
+
+                <div class="btn-group export-actions">
+                    <button class="export-word-btn" id="exportWordBtn">📄 Word (.doc)</button>
+                    <button class="export-img-btn" id="exportImgBtn">🖼️ Image (.jpg)</button>
+                </div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div class="settings-panel" data-exclude="true">
+                <div class="slider-container">
+                    <label>Draw Weight: <span id="drawWeightValue">5 (Medium)</span></label>
+                    <input type="range" id="drawWeightSlider" min="2" max="10" value="5">
+                </div>
+                <div class="slider-container">
+                    <label>Anim Speed: <span id="speedValue">Fast</span></label>
+                    <input type="range" id="speedSlider" min="1" max="100" value="80">
+                </div>
+                <div class="controls-hint">
+                    <strong>Actions:</strong> Click = Start/End | Drag = Wall | <strong>Shift+Drag</strong> = Add Traffic
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box start-node"></div> Start Node</div>
+                <div class="legend-item"><div class="legend-box end-node"></div> End Node</div>
+                <div class="legend-item"><div class="legend-box wall-node"></div> Obstacle</div>
+                <div class="legend-item"><div class="legend-box traffic-low"></div> Low Traffic</div>
+                <div class="legend-item"><div class="legend-box traffic-med"></div> Medium Traffic</div>
+                <div class="legend-item"><div class="legend-box traffic-high"></div> High Traffic</div>
+                <div class="legend-item"><div class="legend-box visited-node"></div> Visited</div>
+                <div class="legend-item"><div class="legend-box path-node"></div> Path</div>
+            </div>
+
+            <!-- Side-by-Side Grids -->
+            <div class="multi-grid-layout">
+                <!-- BFS -->
+                <div class="grid-card">
+                    <div class="grid-header">Breadth First Search (BFS)</div>
+                    <div id="grid-bfs" class="grid" data-algo="bfs"></div>
+                    <div class="live-stats">
+                        <span>Visited: <strong id="stat-visited-bfs">0</strong></span> | 
+                        <span>Cost: <strong id="stat-cost-bfs">0</strong></span> | 
+                        <span>Steps: <strong id="stat-steps-bfs">0</strong></span>
+                    </div>
+                </div>
+                <!-- DFS -->
+                <div class="grid-card">
+                    <div class="grid-header">Depth First Search (DFS)</div>
+                    <div id="grid-dfs" class="grid" data-algo="dfs"></div>
+                    <div class="live-stats">
+                        <span>Visited: <strong id="stat-visited-dfs">0</strong></span> | 
+                        <span>Cost: <strong id="stat-cost-dfs">0</strong></span> | 
+                        <span>Steps: <strong id="stat-steps-dfs">0</strong></span>
+                    </div>
+                </div>
+                <!-- Dijkstra -->
+                <div class="grid-card">
+                    <div class="grid-header">Dijkstra's Algorithm</div>
+                    <div id="grid-dijkstra" class="grid" data-algo="dijkstra"></div>
+                    <div class="live-stats">
+                        <span>Visited: <strong id="stat-visited-dijkstra">0</strong></span> | 
+                        <span>Cost: <strong id="stat-cost-dijkstra">0</strong></span> | 
+                        <span>Steps: <strong id="stat-steps-dijkstra">0</strong></span>
+                    </div>
+                </div>
+                <!-- A* -->
+                <div class="grid-card">
+                    <div class="grid-header">A* Search Algorithm</div>
+                    <div id="grid-astar" class="grid" data-algo="astar"></div>
+                    <div class="live-stats">
+                        <span>Visited: <strong id="stat-visited-astar">0</strong></span> | 
+                        <span>Cost: <strong id="stat-cost-astar">0</strong></span> | 
+                        <span>Steps: <strong id="stat-steps-astar">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Section -->
+            <section class="analysis-section" id="analysis-section">
+                <h2>📊 Live Execution Results</h2>
+                
+                <div class="table-container">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Time (ms)</th>
+                                <th>Path Length</th>
+                                <th>Nodes Visited</th>
+                                <th>Path Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                            <tr class="empty-state">
+                                <td colspan="5">Run algorithms to view analysis</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="charts-container" style="display: none;" id="chartsContainer">
+                    <div class="chart-wrapper">
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="nodesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="conclusion-box" id="conclusionBox" style="display: none;">
+                    <h3>💡 Performance Conclusion</h3>
+                    <ul>
+                        <li><strong>BFS:</strong> Extremely fast but ignores traffic weights entirely. Fails weighted scenarios by mapping fewest physical blocks instead of the lowest traffic route.</li>
+                        <li><strong>DFS:</strong> Scans deeply first. Not optimal for finding the shortest path and explores widely without cost logic.</li>
+                        <li><strong>Dijkstra:</strong> Guaranteed optimal for weighted network routes. Successfully bypasses heavy traffic areas.</li>
+                        <li><strong>A*:</strong> The most efficient overall, combining Dijkstra's cost-awareness with a Manhattan heuristic to target the endpoint rapidly while dodging traffic.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Hidden Export Data Container -->
+    <a id="downloadAnchorElem" style="display:none"></a>
+    
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
